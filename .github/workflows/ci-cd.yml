@@ -30,8 +30,8 @@ jobs:
 
       - name: Validate app
         env:
-          VITE_SHORTEN_API_URL: ${{ vars.VITE_SHORTEN_API_URL }}
-          VITE_REDIRECT_API_URL: ${{ vars.VITE_REDIRECT_API_URL }}
+          VITE_SHORTEN_API_URL: ${{ vars.VITE_SHORTEN_API_URL || 'https://kexghv30y3.execute-api.us-east-1.amazonaws.com/dev' }}
+          VITE_REDIRECT_API_URL: ${{ vars.VITE_REDIRECT_API_URL || 'https://np8vjmcpg7.execute-api.us-east-1.amazonaws.com/dev' }}
         run: npm run validate
 
   deploy:
@@ -57,13 +57,12 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.SHORTRACE_AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.SHORTRACE_AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.SHORTRACE_AWS_REGION }}
+          aws-region: us-east-1
 
       - name: Deploy frontend
         env:
-          S3_BUCKET_NAME: ${{ secrets.SHORTRACE_S3_BUCKET_NAME }}
-          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.SHORTRACE_CLOUDFRONT_DISTRIBUTION_ID }}
-          VITE_SHORTEN_API_URL: ${{ vars.VITE_SHORTEN_API_URL }}
-          VITE_REDIRECT_API_URL: ${{ vars.VITE_REDIRECT_API_URL }}
+          S3_BUCKET_NAME: ${{ secrets.SHORTRACE_S3_BUCKET_NAME || 'shortrace-shortener-prod-frontend-260317865143' }}
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.SHORTRACE_CLOUDFRONT_DISTRIBUTION_ID || 'E1F9TEQSO43HU5' }}
+          VITE_SHORTEN_API_URL: ${{ vars.VITE_SHORTEN_API_URL || 'https://kexghv30y3.execute-api.us-east-1.amazonaws.com/dev' }}
+          VITE_REDIRECT_API_URL: ${{ vars.VITE_REDIRECT_API_URL || 'https://np8vjmcpg7.execute-api.us-east-1.amazonaws.com/dev' }}
         run: npm run deploy
-
