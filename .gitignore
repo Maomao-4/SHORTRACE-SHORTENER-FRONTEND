@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.svelte-kit/
+.env
+.env.*
+!.env.example
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+terraform/tfplan
+tfplan
+*.tfplan
+*.log
