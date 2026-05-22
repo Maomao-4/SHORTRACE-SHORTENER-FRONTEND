@@ -1,0 +1,69 @@
+name: CI/CD - ShortRace Shortener Frontend
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - "**"
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate app
+        env:
+          VITE_SHORTEN_API_URL: ${{ vars.VITE_SHORTEN_API_URL }}
+          VITE_REDIRECT_API_URL: ${{ vars.VITE_REDIRECT_API_URL }}
+        run: npm run validate
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.SHORTRACE_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.SHORTRACE_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.SHORTRACE_AWS_REGION }}
+
+      - name: Deploy frontend
+        env:
+          S3_BUCKET_NAME: ${{ secrets.SHORTRACE_S3_BUCKET_NAME }}
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.SHORTRACE_CLOUDFRONT_DISTRIBUTION_ID }}
+          VITE_SHORTEN_API_URL: ${{ vars.VITE_SHORTEN_API_URL }}
+          VITE_REDIRECT_API_URL: ${{ vars.VITE_REDIRECT_API_URL }}
+        run: npm run deploy
+
